@@ -28,13 +28,14 @@ SYSCALL vcreate(procaddr,ssize,hsize,priority,name,nargs,args)
 	long	args;			/* arguments (treated like an	*/
 					/* array in the code)		*/
 {
-	kprintf("To be implemented!\n");
 	int pid = create(procaddr, ssize, priority, name, narga, args);
-	if(pid != SYSERR) {
-		
-	}
-	else {
-		return SYSERR;
+	if(pid>0) {
+		int avail;
+		if(get_bsm(&avail) != SYSERR) {
+			if(bsm_map(pid, 4096, avail, hsize) != SYSERR) {
+				return pid;
+			}
+		}
 	}
 
 	return SYSERR;

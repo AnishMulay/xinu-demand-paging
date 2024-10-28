@@ -17,7 +17,7 @@ SYSCALL init_bsm()
     int i;
     for(i=0; i<NBS; i++) {
         bsm_tab[i]->bs_status = BSM_UNMAPPED;
-        bsm_tab[i]->bs_pid = -1;
+        bsm_tab[i]->bs_pid = 0;
         bsm_tab[i]->bs_vpno = 0;
         bsm_tab[i]->bs_npages = 0;
         bsm_tab[i]->bs_sem = 0;
@@ -54,6 +54,11 @@ SYSCALL get_bsm(int* avail)
  */
 SYSCALL free_bsm(int i)
 {
+    bsm_tab[i]->bs_status = BSM_UNMAPPED;
+    bsm_tab[i]->bs_pid = 0;
+    bsm_tab[i]->bs_vpno = 0;
+    bsm_tab[i]->bs_npages = 0;
+    bsm_tab[i]->bs_sem = 0;
 }
 
 /*-------------------------------------------------------------------------
@@ -71,6 +76,20 @@ SYSCALL bsm_lookup(int pid, long vaddr, int* store, int* pageth)
  */
 SYSCALL bsm_map(int pid, int vpno, int source, int npages)
 {
+    if(npages>=256 || npages<0) {
+        return SYSERR;
+    }
+
+    bsm_tab[source]->bs_pid = pid;
+    bsm_tab[source]->bs_vpno = bs_vpno;
+    bsm_tab[source]->bs_npages = npages;
+    bsm_tab[source]->bs_status = BSM_MAPPED;
+
+    proctab[pid]->store = source;
+    proctab[pid]->vphno = vpno;
+    proctab[pid]->vhpnpages = npages;
+    
+    return OK;
 }
 
 
