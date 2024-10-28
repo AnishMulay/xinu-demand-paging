@@ -11,6 +11,9 @@
  */
 SYSCALL init_bsm()
 {
+    STATWORD ps;
+    disable(ps);
+
     int i;
     for(i=0; i<NBS; i++) {
         bsm_tab[i]->bs_status = BSM_UNMAPPED;
@@ -19,6 +22,7 @@ SYSCALL init_bsm()
         bsm_tab[i]->bs_npages = 0;
         bsm_tab[i]->bs_sem = 0;
     }
+    restore(ps);
     return OK;
 }
 
@@ -28,13 +32,18 @@ SYSCALL init_bsm()
  */
 SYSCALL get_bsm(int* avail)
 {
+    STATWORD ps;
+    disable(ps);
+
     int i;
     for(i=0; i<NBS; i++) {
         if(bsm_tab[i]->bs_status == BSM_UNMAPPED) {
             *avail = i;
+            restore(ps);
             return OK;
         }
     }
+    restore(ps);
     return SYSERR;
 }
 
