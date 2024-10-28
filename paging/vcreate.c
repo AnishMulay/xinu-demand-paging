@@ -29,7 +29,15 @@ SYSCALL vcreate(procaddr,ssize,hsize,priority,name,nargs,args)
 					/* array in the code)		*/
 {
 	kprintf("To be implemented!\n");
-	return OK;
+	int pid = create(procaddr, ssize, priority, name, narga, args);
+	if(pid != SYSERR) {
+		
+	}
+	else {
+		return SYSERR;
+	}
+
+	return SYSERR;
 }
 
 /*------------------------------------------------------------------------

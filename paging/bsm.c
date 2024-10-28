@@ -11,6 +11,15 @@
  */
 SYSCALL init_bsm()
 {
+    int i;
+    for(i=0; i<NBS; i++) {
+        bsm_tab[i]->bs_status = BSM_UNMAPPED;
+        bsm_tab[i]->bs_pid = -1;
+        bsm_tab[i]->bs_vpno = 0;
+        bsm_tab[i]->bs_npages = 0;
+        bsm_tab[i]->bs_sem = 0;
+    }
+    return OK;
 }
 
 /*-------------------------------------------------------------------------
@@ -19,6 +28,14 @@ SYSCALL init_bsm()
  */
 SYSCALL get_bsm(int* avail)
 {
+    int i;
+    for(i=0; i<NBS; i++) {
+        if(bsm_tab[i]->bs_status == BSM_UNMAPPED) {
+            *avail = i;
+            return OK;
+        }
+    }
+    return SYSERR;
 }
 
 
