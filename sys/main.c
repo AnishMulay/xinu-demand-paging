@@ -16,5 +16,7 @@ int main()
         /* The hook to shutdown QEMU for process-like execution of XINU.
          * This API call terminates the QEMU process.
          */
+
+        kprintf("Accessible: %u ",read_cr2());
         shutdown();
 }

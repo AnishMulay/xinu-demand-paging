@@ -32,7 +32,7 @@ SYSCALL vcreate(procaddr,ssize,hsize,priority,name,nargs,args)
 	disable(ps);
 
 	int pid, bs_id;
-	pid = create(procaddr, ssize, priority, name, narga, args);
+	pid = create(procaddr, ssize, priority, name, nargs, args);
 	if(pid>0) {
 		int avail;
 		if(get_bsm(&avail) != SYSERR) {

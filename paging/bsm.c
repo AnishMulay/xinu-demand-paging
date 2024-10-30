@@ -4,7 +4,9 @@
 #include <kernel.h>
 #include <paging.h>
 #include <proc.h>
+#include <mem.h>
 
+bs_map_t bsm_tab[NBS];
 /*-------------------------------------------------------------------------
  * init_bsm- initialize bsm_tab
  *-------------------------------------------------------------------------
@@ -16,11 +18,11 @@ SYSCALL init_bsm()
 
     int i;
     for(i=0; i<NBS; i++) {
-        bsm_tab[i]->bs_status = BSM_UNMAPPED;
-        bsm_tab[i]->bs_pid = 0;
-        bsm_tab[i]->bs_vpno = 0;
-        bsm_tab[i]->bs_npages = 0;
-        bsm_tab[i]->bs_sem = 0;
+        bsm_tab[i].bs_status = BSM_UNMAPPED;
+        bsm_tab[i].bs_pid = 0;
+        bsm_tab[i].bs_vpno = 0;
+        bsm_tab[i].bs_npages = 0;
+        bsm_tab[i].bs_sem = 0;
     }
     restore(ps);
     return OK;
@@ -37,7 +39,7 @@ SYSCALL get_bsm(int* avail)
 
     int i;
     for(i=0; i<NBS; i++) {
-        if(bsm_tab[i]->bs_status == BSM_UNMAPPED) {
+        if(bsm_tab[i].bs_status == BSM_UNMAPPED) {
             *avail = i;
             restore(ps);
             return OK;
@@ -57,11 +59,11 @@ SYSCALL free_bsm(int i)
     STATWORD ps;
     disable(ps);
 
-    bsm_tab[i]->bs_status = BSM_UNMAPPED;
-    bsm_tab[i]->bs_pid = 0;
-    bsm_tab[i]->bs_vpno = 0;
-    bsm_tab[i]->bs_npages = 0;
-    bsm_tab[i]->bs_sem = 0;
+    bsm_tab[i].bs_status = BSM_UNMAPPED;
+    bsm_tab[i].bs_pid = 0;
+    bsm_tab[i].bs_vpno = 0;
+    bsm_tab[i].bs_npages = 0;
+    bsm_tab[i].bs_sem = 0;
 
     restore(ps);
     return OK;
@@ -90,14 +92,14 @@ SYSCALL bsm_map(int pid, int vpno, int source, int npages)
         return SYSERR;
     }
 
-    bsm_tab[source]->bs_pid = pid;
-    bsm_tab[source]->bs_vpno = bs_vpno;
-    bsm_tab[source]->bs_npages = npages;
-    bsm_tab[source]->bs_status = BSM_MAPPED;
+    bsm_tab[source].bs_pid = pid;
+    bsm_tab[source].bs_vpno = vpno;
+    bsm_tab[source].bs_npages = npages;
+    bsm_tab[source].bs_status = BSM_MAPPED;
 
-    proctab[pid]->store = source;
-    proctab[pid]->vphno = vpno;
-    proctab[pid]->vhpnpages = npages;
+    proctab[pid].store = source;
+    proctab[pid].vhpno = vpno;
+    proctab[pid].vhpnpages = npages;
     
     restore(ps);
     return OK;

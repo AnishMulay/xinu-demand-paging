@@ -22,6 +22,8 @@ extern	int	main();	/* address of user's main prog	*/
 
 extern	int	start();
 
+// extern bs_map_t bsm_tab[]; //temp
+
 LOCAL		sysinit();
 
 /* Declarations of major kernel variables */
@@ -165,6 +167,8 @@ sysinit()
 			NULLSTK);
 	}
 	
+	//temp
+	// init_bsm();
 
 	for (i=0 ; i<NPROC ; i++)	/* initialize process table */
 		proctab[i].pstate = PRFREE;
