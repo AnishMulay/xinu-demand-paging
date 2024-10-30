@@ -28,16 +28,22 @@ SYSCALL vcreate(procaddr,ssize,hsize,priority,name,nargs,args)
 	long	args;			/* arguments (treated like an	*/
 					/* array in the code)		*/
 {
-	int pid = create(procaddr, ssize, priority, name, narga, args);
+	STATWORD 	ps;
+	disable(ps);
+
+	int pid, bs_id;
+	pid = create(procaddr, ssize, priority, name, narga, args);
 	if(pid>0) {
 		int avail;
 		if(get_bsm(&avail) != SYSERR) {
 			if(bsm_map(pid, 4096, avail, hsize) != SYSERR) {
+				restore(ps);
 				return pid;
 			}
 		}
 	}
 
+	restore(ps);
 	return SYSERR;
 }
 
