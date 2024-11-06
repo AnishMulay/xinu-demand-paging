@@ -49,6 +49,8 @@ char 	vers[80];
 int	console_dev;		/* the console device			*/
 
 /*  added for the demand paging */
+fr_map_t frm_tab[NFRAMES];
+bs_map_t bsm_tab[NBS];
 int page_replace_policy = SC;
 
 /************************************************************************/
