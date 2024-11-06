@@ -76,6 +76,8 @@ SYSCALL pfint()
 		pte->pt_write = 1;
 		pte->pt_base = FRAME0 + /*frame number*/;
 
+    /* Edit frame tab values */
+
     /*??*/
   }
 
