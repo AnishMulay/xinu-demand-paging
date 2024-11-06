@@ -77,6 +77,9 @@ struct	pentry	{
         int     vhpno;                  /* starting pageno for vheap    */
         int     vhpnpages;              /* vheap size                   */
         struct mblock *vmemlist;        /* vheap list              	*/
+
+		int frame_list_head;
+		int frame_list_current;
 };
 
 

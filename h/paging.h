@@ -57,6 +57,7 @@ typedef struct{
   int fr_refcnt;			/* reference count		*/
   int fr_type;				/* FR_DIR, FR_TBL, FR_PAGE	*/
   int fr_dirty;
+  int next_fr;
 }fr_map_t;
 
 extern bs_map_t bsm_tab[];

@@ -57,7 +57,7 @@ SYSCALL pfint()
 		pde->pd_user = 1;
 		pde->pd_pwt = 0;
 		pde->pd_pcd = 0;
-		pde->pd_acc = 0;
+		pde->pd_acc = 1;
 		pde->pd_mbz = 0;
 		pde->pd_fmb = 0;
 		pde->pd_global = 0;
