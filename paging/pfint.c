@@ -37,18 +37,20 @@ SYSCALL pfint()
     //page table init
     for (i = 0; i < 1024; i++)
 		{
-			pte[i].pt_pres = 0;
-			pte[i].pt_write = 0;
-			pte[i].pt_user = 0;
-			pte[i].pt_pwt = 0;
-			pte[i].pt_pcd = 0;
-			pte[i].pt_acc = 0;
-			pte[i].pt_dirty = 0;
-			pte[i].pt_mbz = 0;
-			pte[i].pt_global = 0;
-			pte[i].pt_avail = 0;
-			pte[i].pt_base = 0;	
+			(pte + i)->pt_pres = 0;
+			(pte + i)->pt_write = 0;
+			(pte + i)->pt_user = 0;
+			(pte + i)->pt_pwt = 0;
+			(pte + i)->pt_pcd = 0;
+			(pte + i)->pt_acc = 0;
+			(pte + i)->pt_dirty = 0;
+			(pte + i)->pt_mbz = 0;
+			(pte + i)->pt_global = 0;
+			(pte + i)->pt_avail = 0;
+			(pte + i)->pt_base = 0;	
 		}
+
+    /* Edit frame tab values */
 
     pde->pd_pres = 1;
 		pde->pd_write = 1;

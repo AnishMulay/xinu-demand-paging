@@ -10,7 +10,21 @@
  */
 SYSCALL init_frm()
 {
-  kprintf("To be implemented!\n");
+  STATWORD 	ps;
+	disable(ps);
+	
+	int i = 0;
+	for (i = 0; i < NFRAMES; i++)
+	{
+		frm_tab[i].fr_status = FRM_UNMAPPED;
+		frm_tab[i].fr_pid = -1;
+		frm_tab[i].fr_vpno = 0;
+		frm_tab[i].fr_refcnt = 0;
+		frm_tab[i].fr_type = FR_PAGE;
+		frm_tab[i].fr_dirty = 0;				
+	}
+
+	restore(ps);
   return OK;
 }
 
@@ -20,7 +34,24 @@ SYSCALL init_frm()
  */
 SYSCALL get_frm(int* avail)
 {
+  STATWORD 	ps;
+	disable(ps);
+	
+	int i = 0;
+	for (i = 0; i < NFRAMES; i++)
+	{
+		if (frm_tab[i].fr_status == FRM_UNMAPPED) /* 1st unmapped frame  */
+		{
+			*avail = i;	
+			restore(ps);
+			return OK;
+		}				
+	}
+
+  /*Handle case where all frames are mapped*/
+
   kprintf("To be implemented!\n");
+  restore(ps);
   return OK;
 }
 
