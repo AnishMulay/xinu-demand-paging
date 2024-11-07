@@ -22,8 +22,6 @@ extern	int	main();	/* address of user's main prog	*/
 
 extern	int	start();
 
-// extern bs_map_t bsm_tab[]; //temp
-
 LOCAL		sysinit();
 
 /* Declarations of major kernel variables */
@@ -48,7 +46,7 @@ int	rdyhead,rdytail;	/* head/tail of ready list (q indicies)	*/
 char 	vers[80];
 int	console_dev;		/* the console device			*/
 
-/*  added for the demand paging */
+/*  init demand paging */
 fr_map_t frm_tab[NFRAMES];
 bs_map_t bsm_tab[NBS];
 int page_replace_policy = SC;
@@ -81,7 +79,7 @@ nulluser()				/* babysit CPU when no one is home */
 
 	kprintf("system running up!\n");
 	sysinit();
-
+	kprintf("sysinit successful hua bhaijaannnnnnn!!!");
 	enable();		/* enable interrupts */
 
 	sprintf(vers, "PC Xinu %s", VERSION);
@@ -137,8 +135,7 @@ sysinit()
 	struct	sentry	*sptr;
 	struct	mblock	*mptr;
 	SYSCALL pfintr();
-
-	
+	// kprintf("Page fault handler se toh bahar aa gaye! Shukar hai!");
 
 	numproc = 0;			/* initialize system variables */
 	nextproc = NPROC-1;
@@ -168,9 +165,6 @@ sysinit()
 		mptr->mlen = (int) truncew((unsigned)maxaddr - (int)&end -
 			NULLSTK);
 	}
-	
-	//temp
-	// init_bsm();
 
 	for (i=0 ; i<NPROC ; i++)	/* initialize process table */
 		proctab[i].pstate = PRFREE;
@@ -216,6 +210,61 @@ sysinit()
 
 	rdytail = 1 + (rdyhead=newqueue());/* initialize ready list */
 
+	/* init global paging structures */
+
+	init_bsm();
+	init_frm();
+
+	int new_frame;
+
+	pt_t* pte;
+
+	/*global page tables*/
+	for(i=0; i<4; i++)
+	{
+		get_frm(&new_frame);
+		// kprintf("Oye thakur! Kitne get frames hue!??");
+		frm_tab[new_frame].fr_status = FRM_MAPPED;
+		frm_tab[new_frame].fr_type = FR_TBL;
+		frm_tab[new_frame].fr_pid = NULLPROC;
+
+		pte = (FRAME0 + new_frame) * NBPG;
+
+		for (j = 0; j < 1024; j++)
+		{
+			(pte + j)->pt_pres = 1;
+			(pte + j)->pt_write = 1;
+			(pte + j)->pt_user = 0;
+			(pte + j)->pt_pwt = 0;
+			(pte + j)->pt_pcd = 0;
+			(pte + j)->pt_acc = 0;
+			(pte + j)->pt_dirty = 0;
+			(pte + j)->pt_mbz = 0;
+			(pte + j)->pt_global = 1;
+			(pte + j)->pt_avail = 0;
+			(pte + j)->pt_base = i * FRAME0 + j;
+		}
+	}
+
+	/* global page tablesy*/
+	get_frm(&new_frame);
+	proctab[NULLPROC].pdbr = (FRAME0 + new_frame) * NBPG;
+	frm_tab[new_frame].fr_status = FRM_MAPPED;
+	frm_tab[new_frame].fr_type = FR_DIR;
+	frm_tab[new_frame].fr_pid = NULLPROC;
+
+	pd_t* pde = proctab[NULLPROC].pdbr;
+
+	for (i = 0; i < 4; i++)
+	{
+		(pde + i)->pd_write = 1;
+		(pde + i)->pd_pres = 1;
+		(pde + i)->pd_base = FRAME0 + i;	
+	}
+
+	set_evec(14,(u_long)pfintr); /* ISR for page fault at number 14  */
+	write_cr3(proctab[NULLPROC].pdbr);
+	enable_paging();
 
 	return(OK);
 }

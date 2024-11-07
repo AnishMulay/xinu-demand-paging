@@ -14,6 +14,6 @@ SYSCALL	vfreemem(block, size)
 	struct	mblock	*block;
 	unsigned size;
 {
-	kprintf("To be implemented!\n");
+	kprintf("VFREEMEM to be implemented!\n");
 	return(OK);
 }

@@ -96,8 +96,23 @@ SYSCALL create(procaddr,ssize,priority,name,nargs,args)
 	*--saddr = 0;		/* %edi */
 	*pushsp = pptr->pesp = (unsigned long)saddr;
 
-	restore(ps);
+	int new_frame;
+	get_frm(&new_frame);
+	proctab[pid].pdbr = (FRAME0 + new_frame) * NBPG;
+	frm_tab[new_frame].fr_status = FRM_MAPPED;
+	frm_tab[new_frame].fr_type = FR_DIR;
+	frm_tab[new_frame].fr_pid = pid;
 
+	pd_t* pde = proctab[pid].pdbr;
+
+	for (i = 0; i < 4; i++)
+	{
+		(pde + i)->pd_write = 1;
+		(pde + i)->pd_pres = 1;
+		(pde + i)->pd_base = FRAME0 + i;	
+	}
+
+	restore(ps);
 	return(pid);
 }
 

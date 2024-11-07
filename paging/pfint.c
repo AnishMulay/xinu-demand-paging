@@ -14,6 +14,7 @@ SYSCALL pfint()
   STATWORD ps;
   disable(ps);
 
+  // kprintf("Page Fault Handler called!\n");
   unsigned long vpage;
   vpage = read_cr2();
 
@@ -27,12 +28,12 @@ SYSCALL pfint()
 
   pde = pdbr + (vaddr->pd_offset)*sizeof(pd_t);
 
+  int new_frame;
   //if no directory
   if(!pde->pd_pres)
   {
-    //get a frame here get_frm();
-
-    pte = (pt_t*)((FRAME0 + /*frame number*/) * NBPG);
+    get_frm(&new_frame);
+    pte = (pt_t*)((FRAME0 + new_frame) * NBPG);
     int i;
     //page table init
     for (i = 0; i < 1024; i++)
@@ -51,6 +52,9 @@ SYSCALL pfint()
 		}
 
     /* Edit frame tab values */
+    frm_tab[new_frame].fr_status = FRM_MAPPED;
+		frm_tab[new_frame].fr_type = FR_TBL;
+		frm_tab[new_frame].fr_pid = currpid;
 
     pde->pd_pres = 1;
 		pde->pd_write = 1;
@@ -62,30 +66,37 @@ SYSCALL pfint()
 		pde->pd_fmb = 0;
 		pde->pd_global = 0;
 		pde->pd_avail = 0;
-		pde->pd_base = FRAME0 + /*frame number*/;
+		pde->pd_base = FRAME0 + new_frame;
   }
 
   //directory now exists
   pte = (pt_t*) (pde->pd_base * NBPG + vaddr->pt_offset * sizeof(pt_t));
-
   if(!pte->pt_pres)
   {
-    //get a frame here get_frm();
+    int new_pte;
+    get_frm(&new_pte);
 
     pte->pt_pres = 1;
 		pte->pt_write = 1;
-		pte->pt_base = FRAME0 + /*frame number*/;
+		pte->pt_base = FRAME0 + new_pte;
 
     /* Edit frame tab values */
+    frm_tab[new_pte].fr_status = FRM_MAPPED;
+		frm_tab[new_pte].fr_type = FR_PAGE;
+		frm_tab[new_pte].fr_pid = currpid;
+		frm_tab[new_pte].fr_vpno = vpage/NBPG;
 
-    /*??*/
+    /*?? Policy stuff*/
+
+    int store, pageth;
+
+    bsm_lookup(currpid,vaddr,&store,&pageth);
+		read_bs((char*)((FRAME0 + new_pte) * NBPG),store,pageth);
   }
 
 
   write_cr3(pdbr);	
 	restore(ps);
-
-  kprintf("To be implemented!\n");
 	return OK;
 }
 

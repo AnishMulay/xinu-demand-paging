@@ -58,14 +58,20 @@ SYSCALL free_bsm(int i)
     STATWORD ps;
     disable(ps);
 
-    bsm_tab[i].bs_status = BSM_UNMAPPED;
-    bsm_tab[i].bs_pid = 0;
-    bsm_tab[i].bs_vpno = 0;
-    bsm_tab[i].bs_npages = 0;
-    bsm_tab[i].bs_sem = 0;
+    if(i > -1 && i < NBS)
+    {
+        bsm_tab[i].bs_status = BSM_UNMAPPED;
+        bsm_tab[i].bs_pid = 0;
+        bsm_tab[i].bs_vpno = 0;
+        bsm_tab[i].bs_npages = 0;
+        bsm_tab[i].bs_sem = 0;
+
+        restore(ps);
+        return OK;
+    }
 
     restore(ps);
-    return OK;
+    return SYSERR;
 }
 
 /*-------------------------------------------------------------------------
@@ -74,6 +80,22 @@ SYSCALL free_bsm(int i)
  */
 SYSCALL bsm_lookup(int pid, long vaddr, int* store, int* pageth)
 {
+    STATWORD 	ps;
+	disable(ps);
+	
+	int i = 0;
+	for (i = 0; i < NBS; i++)
+	{
+		if (bsm_tab[i].bs_status == BSM_MAPPED && bsm_tab[i].bs_pid == pid)
+		{
+			*store = i;
+            *pageth = (vaddr/NBPG) - bsm_tab[i].bs_vpno;
+			restore(ps);
+			return OK;
+		}				
+	}
+	restore(ps);
+	return SYSERR;
 }
 
 
@@ -112,6 +134,19 @@ SYSCALL bsm_map(int pid, int vpno, int source, int npages)
  */
 SYSCALL bsm_unmap(int pid, int vpno, int flag)
 {
+    STATWORD ps;
+    disable(ps);
+
+    int store, pageth;
+    bsm_lookup(pid, vpno, &store, &pageth);
+
+    bsm_tab[store].bs_status = BSM_UNMAPPED;
+	bsm_tab[store].bs_pid = 0;
+	bsm_tab[store].bs_vpno = 0;
+	bsm_tab[store].bs_npages = 0;
+
+    restore(ps);
+    return OK;
 }
 
 

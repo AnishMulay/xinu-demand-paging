@@ -14,7 +14,7 @@ SYSCALL srpolicy(int policy)
 {
   /* sanity check ! */
 
-  kprintf("To be implemented!\n");
+  kprintf("Policy to be implemented!\n");
 
   return OK;
 }
