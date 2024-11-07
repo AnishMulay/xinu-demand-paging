@@ -119,9 +119,11 @@ SYSCALL bsm_map(int pid, int vpno, int source, int npages)
     bsm_tab[source].bs_status = BSM_MAPPED;
 
     proctab[pid].store = source;
-    proctab[pid].vhpno = vpno;
+    proctab[pid].vhpno = 4096;
     proctab[pid].vhpnpages = npages;
-    
+    proctab[pid].vmemlist->mnext = 4096*NBPG;
+    /*Should we initialize mlen too ?, if yes then with what value ?*/
+
     restore(ps);
     return OK;
 }
