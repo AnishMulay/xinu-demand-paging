@@ -37,6 +37,11 @@ SYSCALL vcreate(procaddr,ssize,hsize,priority,name,nargs,args)
 		int avail;
 		if(get_bsm(&avail) != SYSERR) {
 			if(bsm_map(pid, 4096, avail, hsize) != SYSERR) {
+				struct mblock* firstblock;
+				firstblock = (struct mblock*) (4096*NBPG);
+				proctab[pid].vmemlist->mnext = &firstblock;
+    			firstblock->mnext = NULL;
+				firstblock->mlen = hsize*NBPG;
 				restore(ps);
 				return pid;
 			}

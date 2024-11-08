@@ -40,6 +40,7 @@ WORD	*vgetmem(nbytes)
 			restore(ps);
 			return( (WORD *)p );
 		}
+
 	restore(ps);
 	return( (WORD *)SYSERR );
 }
