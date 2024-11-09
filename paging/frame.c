@@ -37,13 +37,23 @@ SYSCALL get_frm(int* avail)
 {
   STATWORD 	ps;
 	disable(ps);
-	
+
 	int i = 0;
 	for (i = 0; i < NFRAMES; i++)
 	{
 		if (frm_tab[i].fr_status == FRM_UNMAPPED) /* 1st unmapped frame  */
 		{
 			*avail = i;	
+			if(proctab[currpid].frame_list_head == -1) {
+				proctab[currpid].frame_list_head = i;
+				frm_tab[i].next_fr = i;
+			}
+			else {
+				int temp = frm_tab[proctab[currpid].frame_list_head].next_fr;
+				frm_tab[proctab[currpid].frame_list_head].next_fr = i;
+				frm_tab[i].next_fr = temp;
+			}
+			kprintf("unmapped frm found %d\n", i);
 			restore(ps);
 			return OK;
 		}				
@@ -52,10 +62,21 @@ SYSCALL get_frm(int* avail)
 	int frame_id;
 	frame_id = sc_policy();
 
+	kprintf("need to free frm %d\n", frame_id);
+
 	if (frame_id > -1 && frame_id < NFRAMES)
 	{
 		free_frm(frame_id);
 		*avail = frame_id;	
+		if(proctab[currpid].frame_list_head == -1) {
+			proctab[currpid].frame_list_head = frame_id;
+			frm_tab[frame_id].next_fr = frame_id;
+		}
+		else {
+			int temp = frm_tab[proctab[currpid].frame_list_head].next_fr;
+			frm_tab[proctab[currpid].frame_list_head].next_fr = frame_id;
+			frm_tab[frame_id].next_fr = temp;
+		}
 		restore(ps);
 		return(OK);
 	}	
@@ -70,9 +91,28 @@ SYSCALL get_frm(int* avail)
  */
 SYSCALL free_frm(int i)
 {
+	unsigned int a = frm_tab[i].fr_vpno*NBPG;
+	int store, pageth;
+	if(bsm_lookup(currpid, a, &store, &pageth) == SYSERR) {
+		kill(currpid);
+		return SYSERR;
+	}
 
-  kprintf("FREE FRAME To be implemented!\n");
-  return OK;
+	unsigned long pdbr = proctab[currpid].pdbr;
+	int ptno = frm_tab[i].fr_vpno/1024;
+	int pgno = frm_tab[i].fr_vpno%1024;
+	pd_t* pde = (pd_t*) (pdbr + ptno*sizeof(pd_t));
+	pt_t* pte = (pt_t*) (pde->pd_base*4096 + pgno*sizeof(pt_t));
+
+	write_bs((char*)((FRAME0 + i) * NBPG), store, pageth);
+
+	frm_tab[i].fr_status = FRM_UNMAPPED;
+	frm_tab[i].fr_pid = -1;
+	frm_tab[i].fr_vpno = -1;
+	frm_tab[i].fr_dirty = 0;
+	frm_tab[i].next_fr = -1;
+	frm_tab[pde->pd_base - FRAME0].fr_refcnt--;
+	return OK;
 }
 
 int sc_policy() {
