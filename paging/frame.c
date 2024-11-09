@@ -65,49 +65,49 @@ SYSCALL free_frm(int i)
   return OK;
 }
 
-// int sc_policy() {
-// 	STATWORD ps;
-// 	disable(ps);
+int sc_policy() {
+	STATWORD ps;
+	disable(ps);
 
-// 	int current_frame = proctab[currpid].frame_list_current;
-// 	int previous_frame = -1;
-// 	unsigned long pdbr = proctab[currpid].pdbr;
+	int current_frame = proctab[currpid].frame_list_head;
+	int previous_frame = -1;
+	unsigned long pdbr = proctab[currpid].pdbr;
 
-// 	while(current_frame != -1) {
-// 		fr_map_t* frame = &frm_tab[current_frame];
+	while(current_frame != -1) {
+		fr_map_t* frame = &frm_tab[current_frame];
 		
-// 		int vpno = frame.fr_vpno;
-// 		int ptno = vpno/1024;
-// 		int pgno = vpno%1024;
-// 		pd_t* pde = (pd_t*) (pdbr + ptno*sizeof(pd_t));
-// 		pt_t* pte = (pt_t*) (pde->pd_base*4096 + pgno*sizeof(pt_t));
+		int vpno = frame->fr_vpno;
+		int ptno = vpno/1024;
+		int pgno = vpno%1024;
+		pd_t* pde = (pd_t*) (pdbr + ptno*sizeof(pd_t));
+		pt_t* pte = (pt_t*) (pde->pd_base*4096 + pgno*sizeof(pt_t));
 
-// 		if(pte->pt_acc == 0) {
-// 			if(current_frame == proctab[currpid].frame_list_head) {
-// 				proctab[currpid].frame_list_head = &frm_tab[current_frame].next_fr;
-// 				proctab[currpid].frame_list_current = &frm_tab[current_frame].next_fr;
-// 				frm_tab[current_frame].next_fr = -1;
-// 				restore(ps);
-// 				return current_frame;
-// 			}
-// 			else {
-// 				frm_tab[previous_frame].next_fr = frm_tab[current_frame];
-// 				frm_tab[current_frame]->next_fr = -1;
-// 				restore(ps);
-// 				return current_frame;
-// 			}
-// 		}
-// 		else {
-// 			pte->pr_acc = 0;
-// 			previous_frame = current_frame;
-// 			current_frame = frm_tab[current_frame].next_fr;
-// 		}
-// 	}
+		if(pte->pt_acc == 0) {
+			if(previous_frame == -1) {
+				proctab[currpid].frame_list_head = frm_tab[current_frame].next_fr;
+				frm_tab[current_frame].next_fr = -1;
+				restore(ps);
+				return current_frame;
+			}
+			else {
+				frm_tab[previous_frame].next_fr = frm_tab[current_frame].next_fr;
+				proctab[currpid].frame_list_head = frm_tab[current_frame].next_fr;
+				frm_tab[current_frame].next_fr = -1;
+				restore(ps);
+				return current_frame;
+			}
+		}
+		else {
+			pte->pt_acc = 0;
+			previous_frame = current_frame;
+			current_frame = frm_tab[current_frame].next_fr;
+		}
+	}
 
-// 	frm_tab[current_frame].next_fr = -1;
-// 	restore(ps);
-// 	return current_frame;
-// }
+	frm_tab[current_frame].next_fr = -1;
+	restore(ps);
+	return current_frame;
+}
 
 
 

@@ -73,7 +73,7 @@ struct	pentry	{
 
 /* for demand paging */
         unsigned long pdbr;             /* PDBR                         */
-        int     store;                  /* backing store for vheap      */
+        int     store;                 /* backing store for vheap      */
         int     vhpno;                  /* starting pageno for vheap    */
         int     vhpnpages;              /* vheap size                   */
         struct mblock *vmemlist;        /* vheap list              	*/
