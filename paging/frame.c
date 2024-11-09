@@ -45,15 +45,17 @@ SYSCALL get_frm(int* avail)
 		{
 			*avail = i;	
 			if(proctab[currpid].frame_list_head == -1) {
+				// kprintf("HEAD MIL GAYA BHAI HEAD MIL GAYA....... %d\n", i);
 				proctab[currpid].frame_list_head = i;
 				frm_tab[i].next_fr = i;
 			}
 			else {
+				// kprintf("CHALO CHALO SAB LINE ME LAGO EK EK KARKE CHALO ...... %d\n", i);
 				int temp = frm_tab[proctab[currpid].frame_list_head].next_fr;
 				frm_tab[proctab[currpid].frame_list_head].next_fr = i;
 				frm_tab[i].next_fr = temp;
 			}
-			kprintf("unmapped frm found %d\n", i);
+			// kprintf("unmapped frm found %d\n", i);
 			restore(ps);
 			return OK;
 		}				
@@ -62,7 +64,7 @@ SYSCALL get_frm(int* avail)
 	int frame_id;
 	frame_id = sc_policy();
 
-	kprintf("need to free frm %d\n", frame_id);
+	// kprintf("need to free frm %d\n", frame_id);
 
 	if (frame_id > -1 && frame_id < NFRAMES)
 	{
@@ -116,6 +118,7 @@ SYSCALL free_frm(int i)
 }
 
 int sc_policy() {
+	// kprintf("SC_POLICY CALLED HAHAHHAHAHAHHAHHAHAHHAHAH\n");
 	STATWORD ps;
 	disable(ps);
 
@@ -124,6 +127,8 @@ int sc_policy() {
 	unsigned long pdbr = proctab[currpid].pdbr;
 
 	while(current_frame != -1) {
+		// kprintf("SC_POLICY CALLED. Checking frame: %d\n", current_frame);
+		// sleep(1);
 		fr_map_t* frame = &frm_tab[current_frame];
 		
 		int vpno = frame->fr_vpno;
@@ -148,12 +153,19 @@ int sc_policy() {
 			}
 		}
 		else {
+			// if(frm_tab[current_frame].next_fr < 0 || frm_tab[current_frame].next_fr >= NFRAMES)
+			// {
+			// 	kprintf("Kuch toh CRAZY ho gaya %d\n", frm_tab[current_frame].next_fr);
+			// 	sleep(10);
+			// }
+
 			pte->pt_acc = 0;
 			previous_frame = current_frame;
 			current_frame = frm_tab[current_frame].next_fr;
+			
 		}
 	}
-
+	// kprintf("Frame %d it is.\n", current_frame);
 	frm_tab[current_frame].next_fr = -1;
 	restore(ps);
 	return current_frame;
