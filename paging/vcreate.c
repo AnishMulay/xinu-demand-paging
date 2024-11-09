@@ -39,6 +39,7 @@ SYSCALL vcreate(procaddr,ssize,hsize,priority,name,nargs,args)
 			if(bsm_map(pid, 4096, avail, hsize) != SYSERR) {
 				struct mblock* firstblock;
 				firstblock = (struct mblock*) (4096*NBPG);
+				proctab[pid].vhpnpages = hsize;
 				proctab[pid].vmemlist->mnext = &firstblock;
     			firstblock->mnext = NULL;
 				firstblock->mlen = hsize*NBPG;

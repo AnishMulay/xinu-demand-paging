@@ -56,6 +56,9 @@ SYSCALL kill(int pid)
 						/* fall through	*/
 	default:	pptr->pstate = PRFREE;
 	}
+
+	release_bs(proctab[currpid].store);
+
 	restore(ps);
 	return(OK);
 }

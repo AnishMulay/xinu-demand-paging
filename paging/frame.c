@@ -49,9 +49,19 @@ SYSCALL get_frm(int* avail)
 		}				
 	}
 
-  /*Handle case where all frames are mapped*/
+	int frame_id;
+	frame_id = sc_policy();
+
+	if (frame_id > -1 && frame_id < NFRAMES)
+	{
+		free_frm(frame_id);
+		*avail = frame_id;	
+		restore(ps);
+		return(OK);
+	}	
+		
   restore(ps);
-  return OK;
+  return SYSERR;
 }
 
 /*-------------------------------------------------------------------------

@@ -85,8 +85,7 @@ SYSCALL pfint()
 		frm_tab[new_pte].fr_type = FR_PAGE;
 		frm_tab[new_pte].fr_pid = currpid;
 		frm_tab[new_pte].fr_vpno = vpage/NBPG;
-
-    /*?? Policy stuff*/
+    frm_tab[pde->pd_base - FRAME0].fr_refcnt++;
 
     int store, pageth;
 
