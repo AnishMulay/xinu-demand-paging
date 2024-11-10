@@ -117,6 +117,7 @@ SYSCALL free_frm(int i)
 }
 
 int sc_policy() {
+	// kprintf("SC_POLICY CALLED HAHAHHAHAHAHHAHHAHAHHAHAH\n");
 	STATWORD ps;
 	disable(ps);
 
@@ -124,6 +125,8 @@ int sc_policy() {
 	unsigned long pdbr = proctab[currpid].pdbr;
 
 	while(current_frame != -1) {
+		// kprintf("SC_POLICY CALLED. Checking frame: %d\n", current_frame);
+		// sleep(1);
 		fr_map_t* frame = &frm_tab[current_frame];
 		
 		int vpno = frame->fr_vpno;
@@ -150,11 +153,18 @@ int sc_policy() {
             return current_frame;
 		}
 		else {
+			// if(frm_tab[current_frame].next_fr < 0 || frm_tab[current_frame].next_fr >= NFRAMES)
+			// {
+			// 	kprintf("Kuch toh CRAZY ho gaya %d\n", frm_tab[current_frame].next_fr);
+			// 	sleep(10);
+			// }
+
 			pte->pt_acc = 0;
 			current_frame = frm_tab[current_frame].next_fr;
+			
 		}
 	}
-
+	// kprintf("Frame %d it is.\n", current_frame);
 	frm_tab[current_frame].next_fr = -1;
 	restore(ps);
 	return -1;
