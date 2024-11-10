@@ -58,7 +58,10 @@ typedef struct{
   int fr_type;				/* FR_DIR, FR_TBL, FR_PAGE	*/
   int fr_dirty;
   int next_fr;
+  int prev_fr;
 }fr_map_t;
+
+extern int sc_head;
 
 extern bs_map_t bsm_tab[];
 extern fr_map_t frm_tab[];
@@ -75,7 +78,7 @@ SYSCALL write_bs(char *, bsd_t, int);
 
 #define NBPG		4096	/* number of bytes per page	*/
 #define FRAME0		1024	/* zero-th frame		*/
-#define NFRAMES 	30	/* number of frames		*/
+#define NFRAMES 	26	/* number of frames		*/
 
 #define BSM_UNMAPPED	0
 #define BSM_MAPPED	1

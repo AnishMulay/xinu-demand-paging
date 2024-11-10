@@ -4,6 +4,8 @@
 #include <proc.h>
 #include <paging.h>
 
+int sc_head = -1;
+
 /*-------------------------------------------------------------------------
  * init_frm - initialize frm_tab
  *-------------------------------------------------------------------------
@@ -13,16 +15,19 @@ SYSCALL init_frm()
   STATWORD 	ps;
 	disable(ps);
 	
+	sc_head = -1;
+
 	int i = 0;
 	for (i = 0; i < NFRAMES; i++)
 	{
 		frm_tab[i].fr_status = FRM_UNMAPPED;
 		frm_tab[i].fr_pid = -1;
-		frm_tab[i].fr_vpno = 0;
+		frm_tab[i].fr_vpno = 4096;
 		frm_tab[i].fr_refcnt = 0;
 		frm_tab[i].fr_type = FR_PAGE;
 		frm_tab[i].fr_dirty = 0;
 		frm_tab[i].next_fr = -1;		
+		frm_tab[i].prev_fr = -1;
 	}
 
 	restore(ps);
@@ -43,17 +48,8 @@ SYSCALL get_frm(int* avail)
 	{
 		if (frm_tab[i].fr_status == FRM_UNMAPPED) /* 1st unmapped frame  */
 		{
-			*avail = i;	
-			if(proctab[currpid].frame_list_head == -1) {
-				proctab[currpid].frame_list_head = i;
-				frm_tab[i].next_fr = i;
-			}
-			else {
-				int temp = frm_tab[proctab[currpid].frame_list_head].next_fr;
-				frm_tab[proctab[currpid].frame_list_head].next_fr = i;
-				frm_tab[i].next_fr = temp;
-			}
-			kprintf("unmapped frm found %d\n", i);
+			*avail = i;
+			insert_frame(i);
 			restore(ps);
 			return OK;
 		}				
@@ -62,27 +58,32 @@ SYSCALL get_frm(int* avail)
 	int frame_id;
 	frame_id = sc_policy();
 
-	kprintf("need to free frm %d\n", frame_id);
-
 	if (frame_id > -1 && frame_id < NFRAMES)
 	{
 		free_frm(frame_id);
 		*avail = frame_id;	
-		if(proctab[currpid].frame_list_head == -1) {
-			proctab[currpid].frame_list_head = frame_id;
-			frm_tab[frame_id].next_fr = frame_id;
-		}
-		else {
-			int temp = frm_tab[proctab[currpid].frame_list_head].next_fr;
-			frm_tab[proctab[currpid].frame_list_head].next_fr = frame_id;
-			frm_tab[frame_id].next_fr = temp;
-		}
 		restore(ps);
 		return(OK);
 	}	
 		
   restore(ps);
   return SYSERR;
+}
+
+void insert_frame(int i) {
+	if(sc_head == -1) {
+		frm_tab[i].next_fr = i;
+		frm_tab[i].prev_fr = i;
+		sc_head = i;
+	}
+	else {
+		int tail = frm_tab[sc_head].prev_fr;
+
+		frm_tab[i].next_fr = sc_head;
+		frm_tab[i].prev_fr = tail;
+		frm_tab[sc_head].prev_fr = i;
+		frm_tab[tail].next_fr = i;
+	}
 }
 
 /*-------------------------------------------------------------------------
@@ -119,8 +120,7 @@ int sc_policy() {
 	STATWORD ps;
 	disable(ps);
 
-	int current_frame = proctab[currpid].frame_list_head;
-	int previous_frame = -1;
+	int current_frame = sc_head;
 	unsigned long pdbr = proctab[currpid].pdbr;
 
 	while(current_frame != -1) {
@@ -132,32 +132,30 @@ int sc_policy() {
 		pd_t* pde = (pd_t*) (pdbr + ptno*sizeof(pd_t));
 		pt_t* pte = (pt_t*) (pde->pd_base*4096 + pgno*sizeof(pt_t));
 
-		if(pte->pt_acc == 0) {
-			if(previous_frame == -1) {
-				proctab[currpid].frame_list_head = frm_tab[current_frame].next_fr;
-				frm_tab[current_frame].next_fr = -1;
-				restore(ps);
-				return current_frame;
+		if(frm_tab[current_frame].fr_type == FR_PAGE && pte->pt_acc == 0) {
+			
+			if(current_frame == sc_head) {
+				sc_head = frm_tab[current_frame].next_fr;
 			}
-			else {
-				frm_tab[previous_frame].next_fr = frm_tab[current_frame].next_fr;
-				proctab[currpid].frame_list_head = frm_tab[current_frame].next_fr;
-				frm_tab[current_frame].next_fr = -1;
-				restore(ps);
-				return current_frame;
-			}
+
+			int prev = frm_tab[current_frame].prev_fr;
+			int next = frm_tab[current_frame].next_fr;
+			frm_tab[prev].next_fr = next;
+			frm_tab[next].prev_fr = prev;
+
+			frm_tab[current_frame].next_fr = -1;
+            frm_tab[current_frame].prev_fr = -1;
+
+			restore(ps);
+            return current_frame;
 		}
 		else {
 			pte->pt_acc = 0;
-			previous_frame = current_frame;
 			current_frame = frm_tab[current_frame].next_fr;
 		}
 	}
 
 	frm_tab[current_frame].next_fr = -1;
 	restore(ps);
-	return current_frame;
+	return -1;
 }
-
-
-
