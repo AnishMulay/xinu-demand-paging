@@ -160,7 +160,7 @@ int sc_policy() {
 
 			if(debug_on)
 			{
-				kprintf("\nReplacing frame: %d\n",1024+current_frame);
+				kprintf("\nReplacing frame: %d\n",current_frame);
 			}
 
 			restore(ps);

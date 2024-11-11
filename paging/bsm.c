@@ -22,6 +22,7 @@ SYSCALL init_bsm()
         bsm_tab[i].bs_vpno = 4096;
         bsm_tab[i].bs_npages = 0;
         bsm_tab[i].bs_sem = 0;
+        bsm_tab[i].has_vheap = 0;
     }
     restore(ps);
     return OK;

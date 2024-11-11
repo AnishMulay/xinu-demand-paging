@@ -11,7 +11,6 @@ int get_bs(bsd_t bs_id, unsigned int npages) {
 
   if ((int)bs_id > -1 && (int)bs_id < NBS && npages > 0 && npages <= 256 && bsm_tab[(int)bs_id].has_vheap == 0)
   {
-	kprintf("Inside the if\n");
     if(bsm_tab[bs_id].bs_status == BSM_UNMAPPED)
 	  {
 		  bsm_tab[bs_id].bs_status = BSM_MAPPED;
@@ -27,7 +26,7 @@ int get_bs(bsd_t bs_id, unsigned int npages) {
 	  }
   }
   
-  kprintf("Backing store assigned to vcreate process!\n");
+  kprintf("Backing store cannot be given as it is assigned to vcreate process!\n");
   kill(currpid);
   restore(ps);
   return SYSERR;
