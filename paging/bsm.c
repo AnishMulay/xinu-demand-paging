@@ -19,7 +19,7 @@ SYSCALL init_bsm()
     for(i=0; i<NBS; i++) {
         bsm_tab[i].bs_status = BSM_UNMAPPED;
         bsm_tab[i].bs_pid = 0;
-        bsm_tab[i].bs_vpno = 0;
+        bsm_tab[i].bs_vpno = 4096;
         bsm_tab[i].bs_npages = 0;
         bsm_tab[i].bs_sem = 0;
     }
@@ -62,7 +62,7 @@ SYSCALL free_bsm(int i)
     {
         bsm_tab[i].bs_status = BSM_UNMAPPED;
         bsm_tab[i].bs_pid = 0;
-        bsm_tab[i].bs_vpno = 0;
+        bsm_tab[i].bs_vpno = 4096;
         bsm_tab[i].bs_npages = 0;
         bsm_tab[i].bs_sem = 0;
 
@@ -142,7 +142,7 @@ SYSCALL bsm_unmap(int pid, int vpno, int flag)
 
     bsm_tab[store].bs_status = BSM_UNMAPPED;
 	bsm_tab[store].bs_pid = 0;
-	bsm_tab[store].bs_vpno = 0;
+	bsm_tab[store].bs_vpno = 4096;
 	bsm_tab[store].bs_npages = 0;
 
     restore(ps);

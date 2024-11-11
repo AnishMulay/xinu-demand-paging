@@ -79,7 +79,7 @@ nulluser()				/* babysit CPU when no one is home */
 
 	kprintf("system running up!\n");
 	sysinit();
-	kprintf("sysinit successful hua bhaijaannnnnnn!!!");
+	// kprintf("sysinit successful hua bhaijaannnnnnn!!!");
 	enable();		/* enable interrupts */
 
 	sprintf(vers, "PC Xinu %s", VERSION);

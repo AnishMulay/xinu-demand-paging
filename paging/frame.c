@@ -5,6 +5,7 @@
 #include <paging.h>
 
 int sc_head = -1;
+// extern int debug_mode;
 
 /*-------------------------------------------------------------------------
  * init_frm - initialize frm_tab
@@ -22,7 +23,7 @@ SYSCALL init_frm()
 	{
 		frm_tab[i].fr_status = FRM_UNMAPPED;
 		frm_tab[i].fr_pid = -1;
-		frm_tab[i].fr_vpno = 4096;
+		frm_tab[i].fr_vpno = 0;
 		frm_tab[i].fr_refcnt = 0;
 		frm_tab[i].fr_type = FR_PAGE;
 		frm_tab[i].fr_dirty = 0;
@@ -61,7 +62,8 @@ SYSCALL get_frm(int* avail)
 	if (frame_id > -1 && frame_id < NFRAMES)
 	{
 		free_frm(frame_id);
-		*avail = frame_id;	
+		*avail = frame_id;
+		insert_frame(frame_id);
 		restore(ps);
 		return(OK);
 	}	
@@ -94,7 +96,7 @@ SYSCALL free_frm(int i)
 {
 	unsigned int a = frm_tab[i].fr_vpno*NBPG;
 	int store, pageth;
-	if(bsm_lookup(currpid, a, &store, &pageth) == SYSERR) {
+	if(bsm_lookup(frm_tab[i].fr_pid, a, &store, &pageth) == SYSERR) {
 		kill(currpid);
 		return SYSERR;
 	}
@@ -105,14 +107,30 @@ SYSCALL free_frm(int i)
 	pd_t* pde = (pd_t*) (pdbr + ptno*sizeof(pd_t));
 	pt_t* pte = (pt_t*) (pde->pd_base*4096 + pgno*sizeof(pt_t));
 
-	write_bs((char*)((FRAME0 + i) * NBPG), store, pageth);
+	write_bs((char *)((FRAME0 + i) * NBPG), store, pageth);
 
-	frm_tab[i].fr_status = FRM_UNMAPPED;
-	frm_tab[i].fr_pid = -1;
-	frm_tab[i].fr_vpno = -1;
-	frm_tab[i].fr_dirty = 0;
-	frm_tab[i].next_fr = -1;
+	if(frm_tab[i].fr_pid = currpid)
+	{
+		// kprintf("Currpid Frame encountered!!!\n");
+		__asm__("invlpg (%0)" : : "r" (a) : "memory");
+	}
+	pte->pt_pres = 0;
+	// frm_tab[i].fr_status = FRM_UNMAPPED;
+	// frm_tab[i].fr_pid = -1;
+	// frm_tab[i].fr_vpno = -1;
+	// frm_tab[i].fr_dirty = 0;
+	// frm_tab[i].next_fr = -1;
 	frm_tab[pde->pd_base - FRAME0].fr_refcnt--;
+
+	if (frm_tab[pde->pd_base - FRAME0].fr_refcnt == 0)
+	{
+		pde->pd_pres = 0;
+		frm_tab[pde->pd_base - FRAME0].fr_status = FRM_UNMAPPED;
+		frm_tab[pde->pd_base - FRAME0].fr_type = FR_PAGE;
+		frm_tab[pde->pd_base - FRAME0].fr_pid = -1;
+		frm_tab[pde->pd_base - FRAME0].fr_vpno = 4096;	
+	} 
+
 	return OK;
 }
 
@@ -124,9 +142,9 @@ int sc_policy() {
 	int current_frame = sc_head;
 	unsigned long pdbr = proctab[currpid].pdbr;
 
+	// kprintf("SC_POLICY CALLED. Checking frame:");
 	while(current_frame != -1) {
-		// kprintf("SC_POLICY CALLED. Checking frame: %d\n", current_frame);
-		// sleep(1);
+		// kprintf("%d ", current_frame);
 		fr_map_t* frame = &frm_tab[current_frame];
 		
 		int vpno = frame->fr_vpno;
@@ -136,10 +154,8 @@ int sc_policy() {
 		pt_t* pte = (pt_t*) (pde->pd_base*4096 + pgno*sizeof(pt_t));
 
 		if(frm_tab[current_frame].fr_type == FR_PAGE && pte->pt_acc == 0) {
-			
-			if(current_frame == sc_head) {
-				sc_head = frm_tab[current_frame].next_fr;
-			}
+
+			sc_head = frm_tab[current_frame].next_fr;
 
 			int prev = frm_tab[current_frame].prev_fr;
 			int next = frm_tab[current_frame].next_fr;
@@ -148,6 +164,11 @@ int sc_policy() {
 
 			frm_tab[current_frame].next_fr = -1;
             frm_tab[current_frame].prev_fr = -1;
+
+			// if (debug_mode == 1)
+			// {
+				// kprintf("\n Frame to be removed-  %d\n",current_frame);
+			// }
 
 			restore(ps);
             return current_frame;

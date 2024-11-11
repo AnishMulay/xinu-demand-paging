@@ -89,7 +89,7 @@ SYSCALL pfint()
 
     int store, pageth;
 
-    bsm_lookup(currpid,vaddr,&store,&pageth);
+    bsm_lookup(currpid,vpage,&store,&pageth);
 		read_bs((char*)((FRAME0 + new_pte) * NBPG),store,pageth);
   }
 
