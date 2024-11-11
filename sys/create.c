@@ -103,8 +103,6 @@ SYSCALL create(procaddr,ssize,priority,name,nargs,args)
 	frm_tab[new_frame].fr_type = FR_DIR;
 	frm_tab[new_frame].fr_pid = pid;
 
-	proctab[pid].frame_list_head = -1;
-
 	pd_t* pde = proctab[pid].pdbr;
 
 	for (i = 0; i < 4; i++)
