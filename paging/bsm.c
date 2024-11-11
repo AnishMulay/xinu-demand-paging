@@ -65,6 +65,7 @@ SYSCALL free_bsm(int i)
         bsm_tab[i].bs_vpno = 4096;
         bsm_tab[i].bs_npages = 0;
         bsm_tab[i].bs_sem = 0;
+        bsm_tab[i].has_vheap = 0;
 
         restore(ps);
         return OK;
@@ -108,20 +109,22 @@ SYSCALL bsm_map(int pid, int vpno, int source, int npages)
     STATWORD 	ps;
 	disable(ps);
 
-    if(npages>=256 || npages<0) {
-        restore(ps);
-        return SYSERR;
+    if(bsm_tab[source].has_vheap == 0 || (bsm_tab[source].has_vheap == 1 && bsm_tab[source].bs_pid == pid))
+    {
+        if(npages>256 || npages<0) {
+            restore(ps);
+            return SYSERR;
+        }
+
+        bsm_tab[source].bs_pid = pid;
+        bsm_tab[source].bs_vpno = vpno;
+        bsm_tab[source].bs_npages = npages;
+        bsm_tab[source].bs_status = BSM_MAPPED;
+
+        proctab[pid].store = source;
+        proctab[pid].vhpno = 4096;
+        proctab[pid].vhpnpages = npages;
     }
-
-    bsm_tab[source].bs_pid = pid;
-    bsm_tab[source].bs_vpno = vpno;
-    bsm_tab[source].bs_npages = npages;
-    bsm_tab[source].bs_status = BSM_MAPPED;
-
-    proctab[pid].store = source;
-    proctab[pid].vhpno = 4096;
-    proctab[pid].vhpnpages = npages;
-
     restore(ps);
     return OK;
 }
@@ -144,6 +147,7 @@ SYSCALL bsm_unmap(int pid, int vpno, int flag)
 	bsm_tab[store].bs_pid = 0;
 	bsm_tab[store].bs_vpno = 4096;
 	bsm_tab[store].bs_npages = 0;
+    bsm_tab[store].has_vheap = 0;
 
     restore(ps);
     return OK;

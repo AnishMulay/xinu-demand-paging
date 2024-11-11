@@ -41,6 +41,7 @@ SYSCALL vcreate(procaddr,ssize,hsize,priority,name,nargs,args)
 				firstblock = (struct mblock*) (4096*NBPG);
 				proctab[pid].vhpnpages = hsize;
 				proctab[pid].vmemlist->mnext = &firstblock;
+				bsm_tab[avail].has_vheap = 1;
     			firstblock->mnext = NULL;
 				firstblock->mlen = hsize*NBPG;
 				restore(ps);

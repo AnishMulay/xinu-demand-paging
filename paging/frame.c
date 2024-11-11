@@ -5,7 +5,8 @@
 #include <paging.h>
 
 int sc_head = -1;
-// extern int debug_mode;
+extern int page_replace_policy;
+extern int debug_on;
 
 /*-------------------------------------------------------------------------
  * init_frm - initialize frm_tab
@@ -97,7 +98,7 @@ SYSCALL free_frm(int i)
 	unsigned int a = frm_tab[i].fr_vpno*NBPG;
 	int store, pageth;
 	if(bsm_lookup(frm_tab[i].fr_pid, a, &store, &pageth) == SYSERR) {
-		kill(currpid);
+		kill(frm_tab[i].fr_pid);
 		return SYSERR;
 	}
 
@@ -111,15 +112,10 @@ SYSCALL free_frm(int i)
 
 	if(frm_tab[i].fr_pid = currpid)
 	{
-		// kprintf("Currpid Frame encountered!!!\n");
 		__asm__("invlpg (%0)" : : "r" (a) : "memory");
 	}
+
 	pte->pt_pres = 0;
-	// frm_tab[i].fr_status = FRM_UNMAPPED;
-	// frm_tab[i].fr_pid = -1;
-	// frm_tab[i].fr_vpno = -1;
-	// frm_tab[i].fr_dirty = 0;
-	// frm_tab[i].next_fr = -1;
 	frm_tab[pde->pd_base - FRAME0].fr_refcnt--;
 
 	if (frm_tab[pde->pd_base - FRAME0].fr_refcnt == 0)
@@ -135,28 +131,25 @@ SYSCALL free_frm(int i)
 }
 
 int sc_policy() {
-	// kprintf("SC_POLICY CALLED HAHAHHAHAHAHHAHHAHAHHAHAH\n");
 	STATWORD ps;
 	disable(ps);
 
 	int current_frame = sc_head;
-	unsigned long pdbr = proctab[currpid].pdbr;
 
-	// kprintf("SC_POLICY CALLED. Checking frame:");
 	while(current_frame != -1) {
-		// kprintf("%d ", current_frame);
+
 		fr_map_t* frame = &frm_tab[current_frame];
 		
 		int vpno = frame->fr_vpno;
 		int ptno = vpno/1024;
 		int pgno = vpno%1024;
+		unsigned long pdbr = proctab[frm_tab[current_frame].fr_pid].pdbr;
 		pd_t* pde = (pd_t*) (pdbr + ptno*sizeof(pd_t));
 		pt_t* pte = (pt_t*) (pde->pd_base*4096 + pgno*sizeof(pt_t));
-
+		
 		if(frm_tab[current_frame].fr_type == FR_PAGE && pte->pt_acc == 0) {
-
+			
 			sc_head = frm_tab[current_frame].next_fr;
-
 			int prev = frm_tab[current_frame].prev_fr;
 			int next = frm_tab[current_frame].next_fr;
 			frm_tab[prev].next_fr = next;
@@ -165,27 +158,21 @@ int sc_policy() {
 			frm_tab[current_frame].next_fr = -1;
             frm_tab[current_frame].prev_fr = -1;
 
-			// if (debug_mode == 1)
-			// {
-				// kprintf("\n Frame to be removed-  %d\n",current_frame);
-			// }
+			if(debug_on)
+			{
+				kprintf("\nReplacing frame: %d\n",1024+current_frame);
+			}
 
 			restore(ps);
             return current_frame;
 		}
 		else {
-			// if(frm_tab[current_frame].next_fr < 0 || frm_tab[current_frame].next_fr >= NFRAMES)
-			// {
-			// 	kprintf("Kuch toh CRAZY ho gaya %d\n", frm_tab[current_frame].next_fr);
-			// 	sleep(10);
-			// }
-
 			pte->pt_acc = 0;
 			current_frame = frm_tab[current_frame].next_fr;
 			
 		}
 	}
-	// kprintf("Frame %d it is.\n", current_frame);
+
 	frm_tab[current_frame].next_fr = -1;
 	restore(ps);
 	return -1;

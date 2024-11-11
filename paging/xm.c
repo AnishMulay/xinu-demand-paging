@@ -14,7 +14,14 @@ SYSCALL xmmap(int virtpage, bsd_t source, int npages)
   STATWORD ps;
   disable(ps);
 
-  if((int)source > -1 && (int)source < 8 && npages >= 1 && npages <= 256)
+  if(bsm_tab[(int)source].has_vheap == 1  && bsm_tab[(int)source].bs_pid != currpid)
+  {
+    restore(ps);
+    kill(currpid);
+    return SYSERR;
+  }
+
+  if(((int)source > -1 && (int)source < 8 && npages >= 1 && npages <= 256 ))
   {
     if (bsm_map(currpid,virtpage,source,npages) != SYSERR)
 		{

@@ -93,7 +93,6 @@ SYSCALL pfint()
 		read_bs((char*)((FRAME0 + new_pte) * NBPG),store,pageth);
   }
 
-
   write_cr3(pdbr);	
 	restore(ps);
 	return OK;

@@ -8,6 +8,7 @@
 #include <io.h>
 #include <q.h>
 #include <stdio.h>
+#include <paging.h>
 
 /*------------------------------------------------------------------------
  * kill  --  kill a process and remove it from the system
@@ -58,6 +59,22 @@ SYSCALL kill(int pid)
 	}
 
 	release_bs(proctab[currpid].store);
+
+	int i;
+	for(i=0;i<NFRAMES;i++)
+	{
+		if(frm_tab[i].fr_status == FRM_MAPPED && frm_tab[i].fr_type == FR_PAGE && frm_tab[i].fr_pid == pid)
+		{
+			frm_tab[i].fr_status = FRM_UNMAPPED;
+			frm_tab[i].fr_pid = -1;
+			frm_tab[i].fr_vpno = 0;
+			frm_tab[i].fr_refcnt = 0;
+			frm_tab[i].fr_type = FR_PAGE;
+			frm_tab[i].fr_dirty = 0;
+			frm_tab[i].next_fr = -1;		
+			frm_tab[i].prev_fr = -1;
+		}
+	}
 
 	restore(ps);
 	return(OK);
