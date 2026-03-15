@@ -5,7 +5,7 @@
 #include <stdio.h>
 
 int get_bs(bsd_t bs_id, unsigned int npages) {
-  /* requests a new mapping of npages with ID map_id */
+  /* Reserve a backing store region for a virtual mapping. */
   STATWORD ps;
   disable(ps);
 
@@ -26,10 +26,9 @@ int get_bs(bsd_t bs_id, unsigned int npages) {
 	  }
   }
   
-  kprintf("Backing store cannot be given as it is assigned to vcreate process!\n");
+  kprintf("backing store is reserved for a private heap\n");
   kill(currpid);
   restore(ps);
   return SYSERR;
 }
-
 

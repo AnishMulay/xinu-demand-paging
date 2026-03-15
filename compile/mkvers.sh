@@ -7,6 +7,6 @@ if [ -z "$USER" ]; then
        USER=`whoami`
 fi
 HOST=`hostname`
-HOST=`basename $HOST .ncsu.edu`
+HOST=`echo $HOST | cut -d. -f1`
 VN=`cat vn`
-echo "(CSC501 1-2017 base) #$VN ("$USER"@"$HOST") "`date` > version
+echo "(Demand Paging Engine) #$VN ("$USER"@"$HOST") "`date` > version

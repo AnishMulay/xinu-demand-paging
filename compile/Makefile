@@ -1,5 +1,5 @@
 #
-#  Makefile for CSC501 Xinu.
+# Makefile for the Xinu kernel image.
 #
 
 INCLUDE = -I../h
@@ -137,9 +137,10 @@ tags: FRC
 	ctags -R ..
 
 ../config/config:
-	make -C ../config/ -f ../config/Makefile clean all
+	$(MAKE) -C ../config -f ../config/Makefile config
 
-../h/conf.h ../sys/conf.c: ../config/config Configuration
+../h/conf.h ../sys/conf.c: ../config/config.l ../config/config.y ../config/Makefile Configuration
+	$(MAKE) -C ../config -f ../config/Makefile config
 	../config/config; mv conf.c ../sys 
 
 ${LIB}/libxc.a: FRC

@@ -1,12 +1,12 @@
 #
 # Make the Xinu configuration program
 #
-CC	= /usr/bin/gcc	
-LEX	= /usr/bin/flex
-YACC	= /usr/bin/bison -y     # Flag enables yacc-compatible filenames
+CC	?= cc
+LEX	?= flex
+YACC	?= bison -y     # Flag enables yacc-compatible filenames
 DEFS	=
-CFLAGS	= -m32 -march=i586 ${DEFS}
-LFLAGS	= -lfl
+CFLAGS	= -std=gnu89 -Wno-error=implicit-function-declaration -Wno-deprecated-non-prototype ${DEFS}
+LFLAGS	=
 
 all:		config
 

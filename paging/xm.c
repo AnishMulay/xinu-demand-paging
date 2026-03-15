@@ -30,7 +30,7 @@ SYSCALL xmmap(int virtpage, bsd_t source, int npages)
 		}
   }
 
-  kprintf("Some failure in xmmap!");
+  kprintf("xmmap failed\n");
   restore(ps);
   return SYSERR;
 }

@@ -14,22 +14,21 @@ SYSCALL pfint()
   STATWORD ps;
   disable(ps);
 
-  // kprintf("Page Fault Handler called!\n");
   unsigned long vpage;
   vpage = read_cr2();
 
   virt_addr_t *vaddr;
-  vaddr = (virt_addr_t*)&vpage; //bit field map
+  vaddr = (virt_addr_t*)&vpage;
 
   unsigned long pdbr;
   pt_t *pte;
-	pd_t *pde;
+  pd_t *pde;
   pdbr = proctab[currpid].pdbr;
 
   pde = pdbr + (vaddr->pd_offset)*sizeof(pd_t);
 
   int new_frame;
-  //if no directory
+  /* Allocate a page table on first touch of this directory entry. */
   if(!pde->pd_pres)
   {
     get_frm(&new_frame);
@@ -69,7 +68,7 @@ SYSCALL pfint()
 		pde->pd_base = FRAME0 + new_frame;
   }
 
-  //directory now exists
+  /* Resolve the leaf page mapping. */
   pte = (pt_t*) (pde->pd_base * NBPG + vaddr->pt_offset * sizeof(pt_t));
   if(!pte->pt_pres)
   {
@@ -97,5 +96,4 @@ SYSCALL pfint()
 	restore(ps);
 	return OK;
 }
-
 

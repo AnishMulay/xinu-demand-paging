@@ -1,3 +1,4 @@
+%option noyywrap
 A		[a-z_A-Z]
 M		[a-z_A-Z0-9]
 	int skipping;

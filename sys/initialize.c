@@ -18,7 +18,7 @@
 #define	HOLEEND		((1024 + HOLESIZE) * 1024)  
 /* Extra 600 for bootp loading, and monitor */
 
-extern	int	main();	/* address of user's main prog	*/
+extern	int	main();	/* entry point for the initial user process */
 
 extern	int	start();
 
@@ -46,7 +46,7 @@ int	rdyhead,rdytail;	/* head/tail of ready list (q indicies)	*/
 char 	vers[80];
 int	console_dev;		/* the console device			*/
 
-/*  init demand paging */
+/* Demand paging subsystem state */
 fr_map_t frm_tab[NFRAMES];
 bs_map_t bsm_tab[NBS];
 int page_replace_policy = SC;
@@ -79,7 +79,6 @@ nulluser()				/* babysit CPU when no one is home */
 
 	kprintf("system running up!\n");
 	sysinit();
-	// kprintf("sysinit successful hua bhaijaannnnnnn!!!");
 	enable();		/* enable interrupts */
 
 	sprintf(vers, "PC Xinu %s", VERSION);
@@ -135,7 +134,6 @@ sysinit()
 	struct	sentry	*sptr;
 	struct	mblock	*mptr;
 	SYSCALL pfintr();
-	// kprintf("Page fault handler se toh bahar aa gaye! Shukar hai!");
 
 	numproc = 0;			/* initialize system variables */
 	nextproc = NPROC-1;
@@ -223,7 +221,6 @@ sysinit()
 	for(i=0; i<4; i++)
 	{
 		get_frm(&new_frame);
-		// kprintf("Oye thakur! Kitne get frames hue!??");
 		frm_tab[new_frame].fr_status = FRM_MAPPED;
 		frm_tab[new_frame].fr_type = FR_TBL;
 		frm_tab[new_frame].fr_pid = NULLPROC;
@@ -246,7 +243,7 @@ sysinit()
 		}
 	}
 
-	/* global page tablesy*/
+	/* Global page directory for the null process. */
 	get_frm(&new_frame);
 	proctab[NULLPROC].pdbr = (FRAME0 + new_frame) * NBPG;
 	frm_tab[new_frame].fr_status = FRM_MAPPED;
@@ -296,8 +293,7 @@ long sizmem()
 	unsigned char	*ptr, *start, stmp, tmp;
 	int		npages;
 
-	/* at least now its hacked to return
-	   the right value for the Xinu lab backends (16 MB) */
+	/* The target platform exposes a fixed 16 MiB memory map. */
 
 	return 4096; 
 
